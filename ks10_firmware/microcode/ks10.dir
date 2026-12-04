@@ -1,0 +1,15 @@
+
+SWITCH	INI     1  <255>    2-Aug-84	DSKC:	[11,10]	JOE
+TECO	INI     2  <255>   30-Nov-79	JOE
+BOOTKL	MIC     3  <155>    9-Nov-83
+BOOTMS	EXE    40  <155>    6-Jul-83	  6(32)
+BOOTMS	RDI    40  <155>    6-Jul-83	  6(32)
+KS10	ULD   165  <155>   23-Jan-79	BOOT
+KS10FE	SYS   112  <155>    4-Nov-83
+KS256K	EXE    28  <155>   26-Jun-83	  2(13)	BOOT
+KS256K	RIM    20  <155>   26-Jun-83	  2(13)
+SMFILE	EXE   340  <155>    4-Jun-80	  (3)	BOOT
+SMFILE	HLP     2  <155>    9-Nov-83	  (3)	BOOT
+SMFILE	TXT    15  <155>   19-Feb-79	  (3)	BOOT
+  Total of 768 blocks (815 allocated) in 12 files on DSKC: [11,10]
+

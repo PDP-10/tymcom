@@ -1,0 +1,23 @@
+                    Building the KMC absolute Image
+                    --------------------------------
+
+The command to compile the KMC code is:
+R (11NEW)MACN11
+KMCCOD.CMD@
+
+This will create the object file as KOD.OBJ and a list file KOD.LST.
+
+The command to load the code and create the absolute image is:
+R (11NEW)LINK11
+KMCLDR.CMD@/E
+
+This will create the file KOD.IMG which is the file to copied to
+(SYS)KMCCOD.BIN on the 2020 systems running the KMC (Level F or later)
+version of the monitor.
+
+The contents of KMCCOD.CMD is:
+kod,kod=kmcmac,kmcdef,kmckod,kmcsub,kmctab
+
+The contents of KMCLDR.CMD is:
+kod/img=kod
+
