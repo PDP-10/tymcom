@@ -18,4 +18,28 @@ The current steps are to:
     - At `LOADER FILENAME:`, tell it `KSTLOD.DMP`
     - Finally, at `MONITOR FILENAME:`, tell it to use `MON14.SAV`
 
-This should produce a bootable tape image.
+This should produce a bootable tape image.  Kermit may be used to pull data in and out of the simulator.
+
+At the host side, while using the raw-socket option:
+
+```
+SET PROTOCOL KERMIT
+SET WINDOW 1
+SET RECEIVE PACKET-LENGTH 90
+SET SEND PACKET-LENGTH 90
+SET BLOCK-CHECK 1
+SET FILE TYPE TEXT or SET FILE TYPE BINARY
+```
+Use the send and receive commands like in Kermit-10--except you may need to pass the `/save-as: foo.bar` switch
+
+On the simulator side:
+```
+    .r kermit
+    Kermit-10> set file byte-size 36
+    Kermit-10> SET SEND PACKET-LENGTH 90
+    Kermit-10> SET RECEIVE PACKET-LENGTH 90
+    Either:
+    Kermit-10> send/receive foo.bar
+    OR
+    Kermit-10> server 
+````
