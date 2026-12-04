@@ -1,0 +1,104 @@
+44.0	5/13/80 W.R.Soley
+
+Removed code to kill children (policy decision).
+
+
+43.4	3/04/80 W.R.Soley
+
+Fixed to allow unabbreviated commands (ie. KJOB #)
+
+
+43.3	2/12/80 W.R.Soley
+
+Changed to use FD's in HANG uuo.
+
+
+43.2	2/07/80 W.R.Soley
+
+Changed to kill all children.
+
+
+43.1	2/07/80 W.R.Soley
+
+Changed to allow KJOB #,#,#...# rather than only KJOB #
+
+
+43.0	11/13/79 W.R.Soley
+
+Ready for transmittal (no changes)
+
+
+42.3	10/15/79 W.R.Soley
+
+Removed any INITs and OPENs for TTY:
+
+
+42.2	6/7/79 W.R.Soley
+
+Fixed bug causing EVICT to not always work right when killing a job.
+
+
+42.1	5/3/79 W.R.Soley
+
+Fixed the problem where a program who didn't do terminal IO
+runs logout at entry+1 and it does a rescan and dies.
+
+
+42.0	5/1/79 W.R.Soley
+
+Added the EVICT uuo to the "K <job>" command stuff.  Will now
+try to evict the job first.  If the job has the NTQ interrupt
+assigned to some channel, it will be triggered and logout will
+print "Job evicted.".  Otherwise, it will kill the job and say
+"Job killed.".  Handles uuo not implimented properly.
+
+41.0	3/30/79 A.Atkinson
+
+final fix of backpressure protection stuff. 3 interrupts-  iowait,
+output room, and timer are used.
+removed stuff to detach from spare ldb. /wrs and /aaa
+
+40.6	3/26/79 A.Atkinson
+
+Minor cleanups. Installed backpressure protection system:
+two interrupts are enabled, one for i/o wait on cmd port, the other
+for timer. If logout is in i/o wait longer than 30 seconds,
+(since logout does no input after its initial rescan of cmd line
+such i/o waits would have to be output waits) a gobbler is sent, which
+should get the backpressured chars out of the way and allow LOGOUT's
+little msg to go out. /aa
+
+40.3	2/28/79 W.R.Soley
+ 1) Allows specifying a job number after the "LOG" or "KJOB"
+	command resulting in that job being killed.  The user
+	must be authorized to kill the job mentioned as follows:
+
+	A user is authorized to kill job X if any of the following:
+	a) aun(user)=aun(job-to-kill) and user is Tymshare Proprietary,
+	b) gan(user)=gan(job-to-kill) and user is Account Supervisor,
+	c) user has Write-Core license.
+
+	If the ppn's don't match, a message is printed in form:
+	  Kill job <job>, user <user>, running <name>, okay?
+
+	If the job being killed is loging out (KJP set), the logout
+	will not be permitted.
+
+40.2	2/26/79 W.R.Soley
+ 1) Handles Alternate-Logout programs
+	When logout is run, the KJP bit (KJOB Pending) is checked
+	in JBTSTS (by LOGOUT).  If it is set, the logout proceeds.
+	If it is clear, a SETJAL is done to set it, and a LOGOFF uuo
+	is done to run a possible alternate logout program.  The
+	process's license is set down to rh(JBTLIC) before doing
+	the LOGOFF uuo to prevent security violations.  If there is
+	no ALP program, the LOGOFF uuo will return.  License is
+	set back to its original value and logout proceeds.
+
+	The ALP program will (hopefully) do a RUN uuo to LOGOUT
+	when it is done with its special task.  The ALP program
+	will not be run again when this happens because KJP will
+	still be set, bypassing the LOGOFF uuo in LOGOUT.
+
+40.1	5/19/78 W.R.Soley
+ 1) Types everything in lower case.

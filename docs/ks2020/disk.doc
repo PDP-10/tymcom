@@ -1,0 +1,70 @@
+How to use the disk formatting/copying program, "DISK."
+			by Daniel S. Blom
+
+The, "DISK," program allows you to copy disks used by
+the Tymcomp-X operating system.
+
+To run the program, read these instructions first.
+The first step is to stop Tymcomp-X tymsharing and load
+the DISK program.  The recommended way of accomplishing
+this is to run the HANGUP program.  After the "BOOTS LOADED"
+message has been printed on the console terminal,
+type, "DISK," and press the RETURN key.  You do not type
+the quotation marks or the comma around DISK.  This will load the
+DISK program instead of the Tymcomp-X operating system,
+which is what you'd get if you'd just pressed RETURN.
+
+At this point DISK takes over.  If first asks you to type
+in the current date and time.  You should respond with
+something similar to "1-Jan-84 11:53," then press the RETURN
+key.  Note that you don't type the quotation marks or the comma.
+Then the program will type a "*" to indicate its readiness to
+accept a command.  The commands you may give are:
+
+  INIT n - Write special information pages on the unit n.
+     Giving this command will almost certainly cause ALL
+     data previously on the pack to be inaccessible.
+  COPY n-m,o-p,... - Copy the contents of the pack on unit
+     n to those on unit m, from unit o to unit p, ...  It
+     is to your advantage to specify as many copies as possible
+     with the same command because the disks' rotational latency
+     (the time it takes to position the disk before a transfer
+     can begin) makes it impossible to guarentee that a single
+     unit will be ready to transfer when the program is.  With
+     several units available, the chances are increased.
+  EXIT - Return to console mode.
+  ^C - Hold down the CTRL key and press C.  This will restart
+     the program and poll for the hardware configuration
+     again.  If you've changed a unit's write lock switch
+     or mounted a new pack, you must give this command
+     before attempting to use that unit.
+
+After each command except ^C you must press the RETURN key.
+
+If you make typographical errors when supplying data to the
+program, you may correct them as follows: type the RUB key
+to delete the last character typed in; typing several RUBs
+in a row deletes the last several characters (not including
+the RUBs, of course); the characters deleted are indicated
+by a "\" typed when the first RUB is typed, the
+deleted characters, in reverse order, followed by another "\" when
+the stream of RUBs is broken by a normal character.
+Type ^U (hold down CTRL and press U) to delete the
+entire line just typed; the program responds by typing "^U" and
+retyping the command prompt.
+If you are confused by all the "\"s which resulted from your
+use of the RUB key, typing ^R will redisplay the characters
+which the program will actually see when you press the RETURN
+key without all that punctuation around the corrections you made.
+In summary:
+   RUB - delete last character;
+   ^U  - delete whole line;
+   ^R  - redisplay whole line.
+
+When you're finished using the DISK program, restart Tymcomp-X
+by typing BT to the KS10> prompt.  One way
+of getting the KS10> prompt is to give the EXIT command
+to DISK.  Watch or listen for the linefeed which the
+bootstrap program loaded in response to this command
+prints on the console, then press the RETURN
+key.

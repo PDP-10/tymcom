@@ -1,0 +1,55 @@
+The files required for a 2020 installation that are specific to
+the 2020 are:
+
+Boots.dmp - the image of the boot strap that gets copied to the front
+            end file system for disk boots.
+ksblod.dmp - the disk preboot program image
+kstlod.dmp - the tape boot program
+ksfefs.sav - the program that builds the front end file system.
+             Copies the microcode,disk preboot,and bootsrap to
+             the front end file system for disk boots.
+magwrt.sav - Utility to build the bootstap tape. Copies the microcode,
+             the tape boostrap and the system to tape.
+mcode      - The microcode image
+disk.sav   - The packcopy utility
+
+The files required for loading the node image for Versions of the
+monitor before F are:
+
+lnn.sav    - This file will load the node code. To run lnn the user 
+             have the following licenses: OP RF JL
+             The file that is loaded is (SYS)NODCOD.BIN
+
+(sys)nodcod.bin - The node image file should be copied to this file.
+
+The files required for 2020 KMC systems (Version F or later) are:
+
+nodlod.sav - This file allows the loading of both directly connected
+             nodes (host adjacent) and remote nodes. The license re
+             required to run this program are: OP RF WC. This 
+             program expects to find the files (SYS)SV????.IMG where
+             ???? is the node name/number.
+
+kmclod.sav - This file loads the code into the KMC at initialization
+             time. The file it loads  is (SYS)KMCCOD.BIN. The 
+             protection on the file should be ALL RUN RUN
+             and the license should be WC OP RF.
+
+kmccod.bin - Absolute image file for the KMC.
+
+sc????.img - Node image files which should be copied into (SYS).
+
+(initia.sav - Version of initia which runs KMCLOD at system startup.
+              Pull initia for the 2020's out of ks2020 until a new
+              version is released ) -ELB 9/19/80
+
+
+The write-up describing migrating from a version D monitor for the
+2020 to a version F monitor or later is called  KMCDOC.DOC
+
+
+
+
+
+
+

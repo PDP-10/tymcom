@@ -1,0 +1,184 @@
+	CREATING A BOOTABLE MONITOR TAPE FOR A DEC 2020 WITH TYMCOM-XX
+
+	A "bootable Monitor tape" contains the system micro-code, the
+bootstrap (loader) program and the Monitor.  For the DEC 2020 with Tymcom-X
+the micro-code, bootstrap program and the Monitor are saved with the program
+MAGWRT, which exists for just this purpose.
+
+	The TITO program also must be put on tape so that files can be restored
+from backup tapes.  Just to be safe, two copies should be made to two different
+tapes.
+
+	In the following sample console I/O, terminal output which is not
+prompts and is omitted from this sample is indicated by ellipses; operator
+input is indicated by "type . . ."  in the comment, or "<cr>" at end of the
+line of console I/O.  The prompt part of any line with prompt and input is
+generally either the dash (for the Monitor's prompt) or that part ended with
+either a period or a colon.
+
+
+CONSOLE I/O				COMMENT
+-----------				-------
+
+
+	Before starting, you should check to see that all needed files are on
+	the system:
+
+-OPER MOST <cr>				You must set license first.
+<oper name> <cr>
+-<oper password> <cr>
+-FILES (SYS)MCODE.*,KSTLOD.*,KSBLOD.*,BOOTS.*,SYSTEM.*,KSFEFS.*,MAGWRT.* <cr>
+				    __    Make certain you have these files.
+SYSTEM	SAV	                      \
+BOOTS	DMP	              	       |
+MAGWRT	SAV	              	       |(Directory listing of the names of the
+KSFEFS	SAV	              	       |  system files necessary specifically
+KSBLOD	DMP	              	       |  for this procedure.)
+KSTLOD	DMP	              	       |
+MCODE		              	    __/
+
+
+	Run MAGWRT to save the Monitor to tape, and SAVE TITO.SAV to tape:
+
+-R MAGWRT <cr>				Mount tape on MTA0 & run program to
+					  save microcode, bootstrap & Monitor.
+DO YOU WANT INSTRUCTIONS(Y OR N)? Y <cr>    "Y" is optional.  Gives good info.
+. . .					(Info about what program does and the
+					  contents of the output tape.)
+TAPE UNIT: MTA0 <cr>			Tape drive 0 is the only one, right?
+DENSITY(1600,800)? 1600 <cr>		Everything should be at 1600 bpi.
+WRITE MICROCODE OR FAKE IT(W OR F)? W <cr>    Write it, gotta have it.
+MICROCODE FILENAME: (SYS)MCODE <cr>	Microde file in (SYS) is MCODE.
+LOADER FILENAME: (SYS)KSTLOD.DMP <cr>	File in (SYS) is KSTLOD.DMP.
+MONITOR FILENAME: (SYS)SYSTEM.SAV <cr>	File in (SYS) is SYSTEM.SAV.
+TAPE WRITTEN
+EXIT					(Done!  Back to the Monitor prompt.)
+
+
+	Save an exact copy of the object code of TITO to tape:
+
+-GET (SYS)TITO <cr>			Get TITO into memory.
+TITO setup
+-SAVE MTA0:TITO <cr>			Put a copy of TITO on the boot tape.
+TITO saved				Unload tape and label it "BOOT".
+
+
+	Create a tape that has TITO alone:
+
+-GET (SYS)TITO <cr>			Get TITO into memory.
+TITO setup
+-SAVE MTA0:TITO 50P <cr>		Save a copy with 50 pages allocated.
+TITO saved				Unload tape and label it "TITO".
+
+	Test the bootable Monitor tape and the copy of TITO:
+
+-R TAKEIT <cr>				Run TAKEIT to HANG the system.
+TAKEIT version 47 at 18-JUL-86 12:12:01
+Enter commands (type "?" for help):
+HANG <cr>				Hang the system.
+Hang system S33,    okay? Y <cr>
+CHKPNT received notice to quit - shutting down	
+*** ACCOUNTING DEVICE RELEASED ***			
+System hung by user JMS at 18-JUL-86 12:13:09 /JMS	
+(please wait for "BOOTS LOADED")			
+HANGUP run 18-Jul-1986 12:13			
+
+BOOTS loaded 18-Jul-1986 12:13
+BOOTS:^\				Type Ctrl-Backslash on the system
+						console (CTY).
+KS10>HALT <cr>				Halt the 2020 CPU.
+%HLTD/000002  PC/000000,,775213
+
+KS10>EM 24 <cr>				Examine "SENSE SWITCH" word.
+000000,,000024/000000,,000000		(Location 24, contents 0.)
+KS10>DM 4 <cr>				Set SENSE SWITCH 4.
+					Mount 1st boot tape on MTA0.
+KS10>MT <cr>				This reads the boot tape.
+
+W1051-P034J-6 3-23-81 MONITOR JUST LOADED
+ONCE>CONSOLE <cr>			Select the CTY, (not TYMNET).
+ . . .
+
+ONCE>MANUAL <cr>			This means do not run DSKCLN.
+512K of memory online.
+Type CTRL-Z ? for help
+please log in:				Type Control-Z, "L", username <cr>
+					(You are now logged in.)
+date not set, type date as mm-dd-yyyy 7-18-1986 <cr>		Set date.
+type time as hhmm 1215 <cr>					Set time.
+
+-OPER ALL <cr>				Get license.
+<oper name> <cr>
+-<oper password> <cr>
+-GET MTA0:TITO 50P <cr>			Get TITO from tape into memory.
+TITO setup
+
+-START <cr>				Start TITO.
+TITO (V15.13) HERE AT . . .		(Indicates that copy of TITO is good.)
+SYSTEM W1051-P034
+DEVICE: MTA0 <cr>			Verify that TITO is working
+TRACKS: 9
+DENSITY(1600,800): 1600 <cr>
+*UNLOAD <cr>				Tell TITO to unload the tape
+*QUIT <cr>				Exit from TITO
+
+	Test the version of TITO on the standalone tape:
+
+-GET MTA0:TITO 50P <cr>
+TITO setup
+-START <cr>				Start TITO.
+TITO (V15.13) HERE AT . . .		(Indicates that copy of TITO is good.)
+. . .
+*UNLOAD
+	USING A BOOTABLE MONITOR TAPE FOR A DEC 2020 WITH TYMCOM-XX
+
+If the disks have been wiped out, or new disks installed, then the disk
+structure needs to be refreshed and all files restored from a backup tape.
+NOTE: Refreshing the structure deletes ALL files!
+
+^\					Type Ctrl-Backslash on the system
+						console (CTY).
+KS10>ZM <cr>				Zero memory.  This takes 5 minutes.
+KS10>EM 24 <cr>				Examine "SENSE SWITCH" word.
+000000,,000024/000000,,000000		(Location 24, contents 0.)
+KS10>DM 4 <cr>				Set SENSE SWITCH 4.
+					Mount 1st boot tape on MTA0.
+KS10>MT <cr>				This reads the boot tape.
+
+W1051-P034J-6 3-23-81 MONITOR JUST LOADED
+ONCE>CONSOLE <cr>			Select the CTY, (not TYMNET).
+ . . .
+ONCE>MANUAL <cr>			This means do not run DSKCLN.
+512K of memory online.
+Type CTRL-Z ? for help
+please log in:				Type Control-Z, "L", username <cr>
+					(You are now logged in.)
+date not set, type date as mm-dd-yyyy 7-18-1986 <cr>		Set date.
+type time as hhmm 1215 <cr>					Set time.
+
+-OPER ALL <cr>				Get license.
+<oper name> <cr>
+-<oper password> <cr>
+-GET MTA0:TITO 50P <cr>			Get TITO from tape into memory.
+TITO setup
+
+-START <cr>				Start TITO.
+TITO (V15.13) HERE AT . . .		(Indicates that copy of TITO is good.)
+SYSTEM W1051-P034
+DEVICE: MTA0 <cr>			Verify that TITO is working
+TRACKS: 9
+DENSITY(1600,800): 1600 <cr>
+*RESTORE ALL				Restore all files from tape
+TAPE POSITION RANGE <cr>		All files on the tape
+*QUIT <cr>				Exit from TITO when last tape is done
+
+	Update the KS Front-End File System
+-R KSFEFS
+Name of file containing bootstrap program:  (SYS)BOOTS.DMP
+Name of file containing microcode:          (SYS)MCODE
+Name of file containing pre-boot program:   (SYS)KSBLOD.DMP
+Done.
+
+-R RELOAD				Take the system down and reload for real
+
+[End of BOOTKS.MEM]
