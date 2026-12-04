@@ -1,0 +1,38 @@
+To 2020 site:
+
+Here are instructions to make boot and TITO tapes.
+
+To make boot tape for 2020, mount tape with write ring.
+Log in, set license, then run (SYS)MAGWRT, and answer the
+prompts as follows:
+
+    -r magwrt
+    write microcode?  yes
+    file name:  (sys)mcode
+    loader file:  (sys)kstlod.dmp
+    monitor file: (sys)system.sav       
+
+Rewind and unload the tape and label it "BOOT TAPE",
+with date, etc.
+
+You need to test this tape by using it to boot the system.  Mount the
+boot tape, without the write ring, on the tape drive.  Take the system down.
+Then type CONTROL-\ at the console, then MT <CR> at the KS10> prompt.
+This should read in the monitor and bring up the system.  If there are any
+problems with the tape, you can always bring up the system normally,
+starting with the CONTROL-\, and the the BT command.
+
+To write a TITO tape, mount a second tape with write ring.
+
+At the terminal, get TITO and save it as follows:
+
+    -get (sys)tito
+    -save mta0:tito 16
+
+To test do the reverse:
+
+    -get mta0:tito 16
+    -start
+
+You should then get the initial message from TITO.  If so, then leave
+TITO and rewind, unload and label tape "TITO TAPE".

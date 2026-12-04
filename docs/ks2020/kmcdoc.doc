@@ -1,0 +1,99 @@
+
+
+
+              Procedure to Upgrade from a Non-KMC level D Monitor
+                  to a KMC Version F or Higher of the Monitor
+
+
+
+
+        1) Get all licenses. Be sure to have the following:
+           OP WF GD WC SY WA ST JL
+        2) For protection create a boot tape from the existing system.
+           a) Tape is MTA0:
+           b) Density is 1600
+           c) Write microcode
+           d) The microcode file is (sys)mcode
+           e) The loader is (sys)kstlod.dmp
+           f) The system is (sys)system.sav
+        3) Backup the files which are about to be replaced.
+           a) (sys)system.sav to (sys)oldmon.sav
+           b) (sys)dskcln.sav to (sys)dskcln.old
+           c) (sys)boots.dmp  to (sys)boots.old
+           d) (sys)mcode      to (sys)mcode.old
+           e) (sys)initia.sav to (sys)initia.old
+        4) Copy the following files from (BOLTONL) to (SYS):
+           a) kmclod.sav
+           b) kmccod.bin
+           c) nodlod.sav
+           d) dskcln.sav
+           e) bgxf0p.sav to (sys)system.sav
+           f) boots.dmp
+           g) mcode
+           h) initia.sav
+        5) Verify the declarations and licenses on the files:
+           a) (sys)kmclod.sav  all run run      wc op rf
+           b) (sys)kmccod.bin  all rd  rd       
+           c) (sys)nodlod.sav  all rd  no
+           d) (sys)dskcln.sav  all run run      sy st jl wa
+           e) (sys)system.sav  all rd  no
+           f) (sys)boots.dmp   all rd  no
+           g) (sys)mcode       all rd  no
+           h) (sys)initia.sav  all run run      op sy st jl
+        6) Rebuild the 8080 front file system
+           a) R KSFEFS
+           b) the bootstrap is (sys)boots.dmp
+           c) The microcode file is (sys)mcode
+           d) The preboot program is (sys)ksblod.dmp
+        7) Take down the system and bring up the new system talking to CTY.
+           a) R TAKEIT and hang the system.
+           b) Type control  to get to ks10 prompt
+           c) EM 24
+           d) DM 4      ( set SSW 4)
+           e) Type control Z to return to user mode.
+           f) Type a carriage return to load the (sys)system.sav
+           g) Type DDT
+           h) Type 2control B  (to load the CTY driver)
+           i) Type 140(esc)G  [(esc)=escape key]
+           j) Type MANUAL
+                                                                          Page 2
+
+
+        8) Load the first node.
+           a)Control ZLoper;    (login to oper at CTY)
+           b) get op,wc,wf license
+           c) Copy node images to (sys)sv641.img and (sys)sv641a.img
+           d) R NODLOD
+           e) Answer 641 to node number question
+           f) Answer Y to host adjacent node
+           g) Answer N to KMC question
+           h) Answer 0 to dr .
+           i) There should be a message saying loading, then booting
+              and then process complete
+        9) Take down system and bring it up talking to node 0.
+           a) R TAKEIT and hang system
+           b) Clear SSW 4
+              Type control 
+              EM 24
+              DM 0
+              control Z
+           c) Type carriage return to boots to load (sys)system.sav
+           d) There may be a question about DSKCLN . Run a full DSKCLN.
+           e) There should be a message on the console saying
+              KMC sucessfully loaded
+           f) It will take approximately 2-3 minutes for the node and host to
+              synchronize.
+        10) Loading the second node
+           a) Get wc op rf licenses
+           b) R NODLOD
+           c) Answer 641a to node number
+           d) Answer Y to host adjacent node
+           e) Answer Y to KMC
+           f) Answer 1 to dr 
+           g) Should get teh loading, booting and process complete
+              messages
+           h) It will take 2-3 minutes for the node and host to 
+              synchronize.
+        11) From now on you should be able to load either node from the other
+            if necessary and powering off one of the 11's shouldn't hang
+            up the 2020.

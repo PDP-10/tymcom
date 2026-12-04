@@ -1,0 +1,58 @@
+00READ.ME	List of files in (KS2020)		3-Apr-85
+
+BOOTKS.MEM	Comparison of SMFILE.EXE with MAGWRT.SAV and KSFEFS.SAV
+BOOTMS.RDI,EXE	TOPS-10 magtape bootstrap, reads SYSTEM.EXE from BACKUP saveset
+BOOTS.DMP	Disk bootstrap, 2 pages long, used by KSFEFS.SAV and KSBLOD
+DISASM.SAV,FAI	Disassembler for 2020 microcode
+DISK.SAV,MAC	Disk-to-disk pack copier for 2020
+DISK.DOC	Documentation for DISK program
+DR.MAC,MAN	Diagnostic routines for testing DR11C
+DVALID.SAI	Newer version of 20VALID.SAI
+HASH+HASHPA.MAC	Hashing routines used by 20VALID and friends
+KMC.DOC		List of message types to/from the KMC-11
+KMCBLD.MEM	How to build KMCCOD.BIN
+KMCCOD.BIN	KMC code, used by KMCLOD.SAV
+KMCMAC.MAC+KMCDEF.MAC+KMCKOD.MAC+KMCSUB.MAC+KMCTAB.MAC	Sources for KMCCOD.BIN
+KMCLOD.SAV,MAC	Program to load KMC on TOPS-20 or TYMCOM-X
+KMCLOD.T10	TOPS-10 sources for KMCLOD.MAC
+KS10.DIR	Directory of KS10.* and SMFILE.* for TOPS-10
+KS10.FLD,MIC	Source files for building KS2020 microcode version 111-X
+KS10.RAM	2020 microcode for TOPS-10, see also MCODE
+KS10.ULD	Intermediate microcode file, version 111-X
+KS10.T10	KS10.ULD for TOPS-10, version 117 of the microcode
+KSBCFG.MEM,RNO	2020/KMC/DR11 configuration guide
+KSBLOD.DMP,MAC	Disk preboot program, 1 page long, loads BOOTS.DMP
+KSBT.MEM	How to use KSFEFS (disk) and MAGWRT (tape) boot writers
+KSCRSH.CMD	FILDDT comand file for 2020 crash dumps
+KSFEFS.SAV,MAC	KS Front-End File System, TYMCOM-X replacment for SMFILE.EXE
+KSTLOD.SAV,MAC	2nd file written by MAGWRT, it reads SYSTEM.SAV from tape
+LNN.SAV,MAC	Loads nodes for monitors prior to P034/F
+LP20FS.MAC	Reloads LP20 printer VFU forms control
+LPASSW.SAV,SAI	Local password changer, see also 20PASS
+LVALID.SAV,SAI	Local validation program, see also 20VALI and DVALID
+MACWRT.SAV,MAC	Writes boot tapes using MCODE, KSTLOD.DMP, SYSTEM.SAV
+MCODE		2020 microcode with KMC ILDB/IDPB for TYMCOM-X, version 111-X
+MICASM.SAV,FAI	Assembles KS10.ULD=KS10.FLD+KS10.MIC, TYMCOM-X version of MICRO
+NODLOD.SAV,SAI	Loads nodes for minotors P034/F and later, uses SV????.IMG
+P34KSF.PAT	DDT patch file for KS-P034/F
+RELOAD.SAV,MAC	Reloads monitor after poking SS4 in 24 and "(SYS)SYSTEM.SAV"
+SAIL.DEF	Definitions file for *.SAI
+SMFILE.EXE,TXT	TOPS-10/20 program to write disk and tape bootstraps
+SMFILE.HLP	Help file, specific to Colorado School of Mines
+TRWUTL.BIN,CMD	Changes from TRW = 20VALID+20PASS+HASH+HASSPA
+WKFILS.DOC+WKPAT.PAT	Makes Willis Knighten system S819
+XMIT.CMD	List of files to tranxmit
+20LOG.SAI	KS login program
+20PASS.SAV,SAI	KS local password change program
+20UCOD.MEM	How to build KS10.ULD (but not how to create MCODE!)
+20UTIL.CMD	List of files to send
+20VALI.SAV,SAI	KS local validation program
+20PASS.MEM+20VALI.DOC	Documentation
+
+
+The following files really belong in this directory:
+
+INITIA.SAV	Starts up KMCLOD.SAV at system startup
+MACN11.SAV	PDP-11 macro assembler for KMCMAC,KMCDEF,KMCKOD,KMCSUB,KMCTAB
+LINK11.SAV	PDP-11 linker for creating KMCCOD.BIN from abover files
+SMFILE.EXE	TOPS-10/TOPS-20 KS boot file utility

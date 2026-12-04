@@ -1,0 +1,193 @@
+.flags index
+.lm 5 
+.rm 72
+.ap
+.nf
+.t Config. Spec.                     July 24,1980
+.fg 15
+.c
+Configuration Specification
+.c
+for PDP-11 Communication Devices
+.c
+installed in the DEC 2020
+.s3
+.c
+Author.....E.L.Bolton
+.c
+Date.....July 24 1980
+.c
+Version...........101
+.nm 1
+.pg
+.st Introduction
+.index 1.0 ^Introduction
+1.0 Introduction
+.s2
+.f
+.lm 7 
+This document describes the configuration specification for the
+PDP-11 devices installed in the DEC 2020, for communication with the
+PDP-11 node.
+.s
+It is assumed that the reader is familiar with the architecture of the
+DEC 2020 and the LSI-11 and that the appropriate DEC hardware manuals
+are at hand and available for reference.
+.s 
+.index 1.1 ^General ^Description
+1.1 General Description
+.lm 9 
+ The TYMSHARE XX System is a DEC 2020 system running a TYMSHARE operating
+system using PDP11's as the interface to local or TYMNET terminals. The
+software is  TYMSHARE's operating system, utilities and data base
+management language MAGNUM.
+In general the TYMSHARE XX systems will be vehicles for on-site 
+applications  developed by TYMSHARE for an industry or customers.
+A sample configuration is:
+.nf
+.lm 4
+.s 2
+                   Ta    Ta   Ta    Ta
+                    _\    |    |    /           -------------------
+                     _\   |    |   /           |                   |
+                       ----------             |       TYMNET      |
+                      |          |            |                   |
+                      |   1103   |------------|                   |
+   ------------    ---|          |             -------------------
+  |            |   |   ----------
+  |            |--- 
+  |  KS2020    | 
+  |            |---     ---------               ---------
+   ------------    |   |         |             |         |
+                    ---|   1103  |-------------|   1103  |
+                       |         |             |         |
+                        ---------               ---------
+                       /   |  |  _\             /   |  |  _\
+                      /    |  |   _\           /    |  |   _\
+                     Tb    Tb Tb    Tb       Tc    Tc Tc    Tc
+.s
+.lm 9 
+.fill
+It is possible to support up to 4 1103's directly connected to the 2020
+and to interconnect 1103's, either directly or over telephone lines, to
+create a local network as well as having a connection to TYMNET.
+Terminals which have a path through nodes to the node connected to
+TYMNET are able to go to TYMNET as well as the local 2020 (ie. Ta's).
+Terminals which do not have a node path to TYMNET can only access the local
+2020( i.e. Tb's and Tc's).
+.s
+The flexibility of configuration and terminal types supported allows for
+solutions to a wide variety of application problems.
+.pg
+.st Components
+.lm 5 
+.index 2.0 ^Components
+2.0 Components
+.s2
+.lm 7 
+The following is a list of components which are integrated into the
+2020 for communication with the LSI-11 base node.
+.s
+.index 2.1 ^General ^Purpose ^Microprocessor
+2.1 General Purpose Microprocessor
+.lm 9 
+ The KMC11-A (module M8204) is a Unibus compatible general purpose
+microprocessor with writeable control storage. 
+It is used to reduce the input/output load on the 2020 CPU and controls
+the data communication of 1 to 4 DR11c's
+.s
+.lm 7 
+.index 2.2 ^General ^device ^interface
+2.2 General Device Interface
+.lm 9 
+ The DR11-C is a general purpose interface between the PDP-11 Unibus and
+a user's peripheral, which is a DRV11 in the LSI-11 node. There are as
+many DR11-C's installed in the 2020 as there are to be directly
+connected LSI-11 nodes. The maximum number of directly connected nodes
+is 4.
+.pg
+.st Configuration
+.lm 5 
+.index 3.0 ^Configuration
+3.0 Configuration
+.s2
+.lm 7 
+.index 3.1 ^Boards within the 2020
+3.1 Boards within the 2020
+.lm 9 
+ Within the 2020 cabinet is a 9 slot DD11 backplane. This backplane is
+to the right hand side of the BA11-K. The KMC and up to four(4) DR11C's
+are to be inserted into the DD11 backplane. The number of DR11C's to
+be installed depends on the desired number of locally connected 1103's 
+(nodes). The slot into which the KMC is to be inserted must have
+jumper CA1 to CB1 removed. Should the KMC be removed for any reason the
+jumper CA1 to CB1 should be reinstalled.
+.s
+.lm 7 
+.index 3.2 ^Configuring the ^Boards
+3.2 Configuring the Boards
+.lm 9 
+ This section describes the "standard" addresses and vectors that are
+assigned to the interface boards. It is assumed that the reader has
+nearby a copy of the relevant DEC reference book.
+If there is only one DR11C in the installation it should be DR11C 0.
+If there are 2 DR11C's then they should be DR11c 0 and DR11C 1,etc..
+.s
+.nf
+.lm 18
+Device     Address     Vector 
+======     =======     ====== 
+DR11C 0     767770       300
+DR11C 1     767760       310
+DR11C 2     767750       320
+DR11C 3     767740       330
+KMC11       760540       540
+.S
+.f
+.lm 9 
+These addresses and vectors must! be observed for consistency.
+.pg
+.index 3.3 ^D^R11^C to ^D^R^V11 ^Connection
+3.3 DR11C to DRV11 Connection
+.nf
+.s2								 
+.lm 4
+  \:/     \:/       \:/       \:/                            \:/
+-------------------------------------          -------------------
+|                        .........._>|..........|.........        |
+|                        :  ......._>|..........|.v      v        |
+|             Top=_> ----_>:  :  ---- |          | --------        | 
+|                   |  |    :  |  | |          | |      |   J1   |
+|                   |  |    :  |  | |          | --------        |
+|                   |  |    :  |  | |          |                 |
+|          Bottom=_> ----_>...:  ---- |          | --------        |
+|                   CONN       CONN |          | |      |   J2   |
+|                   # 2        # 1  |          | --------        |
+|                                   |          | ^      ^        |
+|                                   |          | |      |        |
+|                                   |          | Left   Right    |
+|                                   |          |                 |
+---       --      --     --      ----          ----     --     ---
+   |     |  |    |  |   |  |    |                  |   |  |   |
+   -------  ------  -----  -----                   -----  -----
+.s2
+.lm 9 
+.f
+To connect the DR11C in the 2020 to the DRV11 in the 1103 the cables
+should be connected from CONN # 2 to J1 and CONN # 1 to J2  with the
+connectors such that the edge of the cable on top at CONN is on the 
+right at J and the edge on the bottom at CONN goes to the left of J.
+This connector positioning holds true for both cables.
+.s
+.lm 7 
+.index 3.4 ^Node to ^D^R11^C ^Connections
+3.4 Node to DR11C Connections
+.lm 9 
+ The node  which is to be connected to TYMNET must be connected to DR11C
+0 in the 2020. It is not critical ,otherwise , which node is connected 
+to which DR11C.
+.pg
+.number 0
+.st Index
+.print index
+

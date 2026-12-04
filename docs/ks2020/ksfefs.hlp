@@ -1,0 +1,25 @@
+.OPER RA WA
+!
+!RUN (SYS)KSFEFS
+Name of file containing bootstrap program {(SYS)BOOTS.DMP} : (SYS)BOOTS.DMP
+Name of file containing microcode {(SYS)MCODE} : (SYS)MCODE
+Name of file containing pre-boot program: {(SYS)KSBLOD.DMP} : (SYS)KSBLOD.DMP
+Structure to write on {DSKB} : DSKB
+  DSKB0:  64 pages starting at 8.   Writing HOM block in page 0
+Writing (SYS)BOOTS.DMP to page  9  10
+Writing (SYS)MCODE to page  11  12  13  14  15  16  17  18  19  20  21  22
+Writing (SYS)KSBLOD.DMP to page  23
+Writing 8080 directory to page 8
+  DSKB1:  64 pages starting at 8.   Writing HOM block in page 0
+Writing (SYS)BOOTS.DMP to page  9  10
+Writing (SYS)MCODE to page  11  12  13  14  15  16  17  18  19  20  21  22
+Writing (SYS)KSBLOD.DMP to page  23
+Writing 8080 directory to page 8
+  DSKB2:  does not exist
+  DSKB3:  does not exist
+  DSKB4:  does not exist
+  DSKB5:  does not exist
+  DSKB6:  does not exist
+  DSKB7:  does not exist
+Done.
+!LOGOUT

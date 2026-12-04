@@ -1,0 +1,20 @@
+To make boot tape for 2020
+
+.r magwrt
+write microcode?  yes
+file name:  (sys)mcode
+loader file:  (sys)kstlod.dmp
+monitor file: (sys)system.sav       or whatever file name you want
+
+
+To write boots to disk on new system after (sys) files restored
+
+.r ksfefs
+Name of file containing bootstrap program:  (sys)boots.dmp
+Name of file containing microcode:  (sys)mcode
+Name of file containing pre-boot program:  (sys)ksblod.dmp
+Done.
+
+IMPORTANT CAUTION:  This will only work if REFLAG is set.  If you have
+not just come up after a REFRESH, bring the system up with sense
+switch 4 set and set REFLAG with DDT.

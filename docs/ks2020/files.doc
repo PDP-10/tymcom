@@ -1,0 +1,21 @@
+DISASM.FAI GLYONS's version of 2020 disassembler (minor mods to MICRO.)
+MICASM.FAI GLYONS's modified micro assembler.
+
+KS10.ULD output of microassembler operating on KS10.MIC
+KS10.MIC *the* microcode file used as input to MASS.
+	it contains the KMC11 assist.
+KS10.FLD the other microcode file used as input to the
+	microassembler.  it contains the symbolic
+	definitions of field names and values.
+
+KS10.T20 the same as TOPS-20 <SYSTEM>KS10.ULD, i.e.
+	file used by standard TOPS-20 sites as input to
+	SMFILE.
+	For more info on the KS10.* files, see the
+	document describing the microassembler.
+
+(20MICRO:118)MICRO.FAI Blom's micro-disassembler.
+(20MICRO:118)MASS.FAI microcode assembler for KS10.
+(20MICRO:118)MOLE.FAI first part of modifying MASS.FAI to support
+		addressing hacks & macros.  doesn't work
+		and isn't finished.  Found in (20micro).
