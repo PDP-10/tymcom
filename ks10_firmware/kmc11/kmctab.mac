@@ -1,0 +1,229 @@
+.SBTTL	KMCTAB - KMC Data tables
+.=	2048.				;RAM is loaded from here on
+
+;-----
+; Begin data tables for page 0
+; This page contains the device scheduling data block as well as
+; the DR0 data blocks.
+;-----
+	.BYTE	1
+
+;-----
+; Message length table.
+;	Warning!! The message number is used as the page offset
+;		so don't relocate this block!
+; This table contains the message lengths as 16 bit words.
+;-----
+MSGTBX:	.BYTE	1			;Message length table, in 16 bit words
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+	.BYTE	2
+
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+	.BYTE	1
+	.BYTE	2
+	.BYTE	2
+	.BYTE	2
+
+	.BYTE	2
+	.BYTE	3
+	.BYTE	3
+	.BYTE	3
+	.BYTE	1
+	.BYTE	1
+	.BYTE	2
+	.BYTE	2
+
+	.BYTE	2
+	.BYTE	2
+	.BYTE	1
+	.BYTE	3
+	.BYTE	4
+	.BYTE	1
+	.BYTE	4
+	.BYTE	2
+
+	.BYTE	2
+	.BYTE	2
+	.BYTE	1
+	.BYTE	2
+	.BYTE	1
+	.BYTE	1
+	.BYTE	2
+	.BYTE	1
+
+	.BYTE	2
+	.BYTE	1
+	.BYTE	1			;End msg length table!
+
+.PAGE
+;-----
+; Data block used by INIT
+;-----
+INITX:	.BYTE	0			;SP17 constant
+	.BYTE	1			;SP16 constant
+	.BYTE	2			;SP15 constant
+	.BYTE	177			;SP14 data message mask
+	.BYTE	IRBALO			;IRBASE lo by
+	.BYTE	IRBAHI			; hi by
+	.BYTE	RHSNPR			;Read npr
+INIT0X:	.BYTE	IRSILO			;IRSIZE addr lo by
+	.BYTE	IRSIHI			; hi by
+	.BYTE	RHSNPR			;Read npr
+INIT1X:	.BYTE	ORBALO			;ORBASE lo by
+	.BYTE	ORBAHI			; hi by
+	.BYTE	RHSNPR			;Read npr
+INIT2X:	.BYTE	ORSILO			;ORSIZE addr lo by
+	.BYTE	ORSIHI			; hi by
+	.BYTE	RHSNPR			;Read npr
+;-----
+; Data block used by GETDRH
+;-----
+DRINBX:	.BYTE	0			;Lo byte
+	.BYTE	RDVNPR
+;-----
+; Data block used by GETDRC & ACCEPT
+;-----
+DRCSRX:	.BYTE	DR0LOB			;DRCSR
+	.BYTE	DR0HIB
+	.BYTE	RDVNPR			;Read NPR
+;-----
+; Data block used by ACCEPT (fall in)
+;-----
+CSZX:	.BYTE	DEVEXT			;High addr bits
+	.BYTE	2			;Accept bits
+CSTX:	.BYTE	0			; "
+WNPRX:	.BYTE	WNPR			;Write-npr
+;-----
+; Data block used by PUTDR
+;-----
+DROBFX:	.BYTE	0			;DR output buffer, lo byte
+	.BYTE	DR0HIB			; Hi by
+	.BYTE	DEVEXT			;Device memory extension
+	.BYTE	WNPR			;Write-npr
+	.BYTE	1			;$DVOUT bits low by
+	.BYTE	0			; Hi by
+.PAGE
+;-----
+; Data block used by Main program message type dispatchers
+;-----
+CONSTX:	.BYTE	BKMHDR			;Block mode header
+	.BYTE	NDACT			;Node active msg (null msg)
+MXMSGX:	.BYTE	MAXMSG			;Max legal msg #
+;-----
+; Data block for device scheduling
+;-----
+DR0STX:	.BYTE	1			;Node states. DOWN initially
+DR1STX:	.BYTE	1
+DR2STX:	.BYTE	1
+DR3STX:	.BYTE	1
+;-----
+; Data block used by PUT20
+;-----
+IRKADX:	.BYTE	0			;Unibus addr of next input ring loc
+	.BYTE	0			; hi
+HSMEXX:	.BYTE	HSTEXT			;Host mem ext
+	.BYTE	WNPR			;Write-npr
+
+IRMXAX:	.BYTE	0			;Max IRKAD+2
+	.BYTE	0			; hi
+
+IRBADX:	.BYTE	0			;Input ring base addr (uinbus)
+	.BYTE	0			; hi
+
+IRKX:	.BYTE	0			;Input ring offset (10 addr)
+	.BYTE	0			; hi
+IRKMXX:	.BYTE	0			;Input ring offset max+1 (10 addr)
+	.BYTE	0			; hi
+
+IRPX:	.BYTE	0			;Input ring host offset pointer (10 ad)
+	.BYTE	0			; hi
+
+IRPPDX:	.BYTE	IRPPLO			;Input ring host pointer addr (unibus)
+	.BYTE	IRPPHI			; hi
+	.BYTE	RHSNPR			;Read-npr
+
+IRPKMX:	.BYTE	IRPKLO			;Input ring KMC pointer addr (unibus)
+	.BYTE	IRPKHI			; hi
+	.BYTE	WNPR			;Write-npr
+.PAGE
+;-----
+; Data block used by GET20
+;-----
+ORKX:	.BYTE	0			;Internal output ring KMC offset (10 ad)
+	.BYTE	0			; hi by
+ORPX:	.BYTE	0			;Internal output ring PDP offset (10 ad)
+	.BYTE	0			; hi by
+
+ORPPDX:	.BYTE	ORPPLO			;ORPPDP unibus addr  lo by
+	.BYTE	ORPPHI			; hi by
+RHNPRX:	.BYTE	RHSNPR			;Read-npr
+
+ORKADX:	.BYTE	0			;Unibus addr of next 16 bit word in out
+	.BYTE	0			; hi by
+	.BYTE	RHSNPR			;Read-npr
+
+ORMXAX:	.BYTE	0			;Output ring max addr+2 Unibus addr
+	.BYTE	0			; hi by
+
+ORBADX:	.BYTE	ORBALO			;Output ring base addr
+	.BYTE	ORBAHI			; hi by
+
+ORKMXX:	.BYTE	0			;Output ring max buf offset+1 (10 addr)
+	.BYTE	0			; hi by
+	
+.PAGE
+;-----
+; Data block used by UPDOPT
+;-----
+ORPKMX:	.BYTE	ORPKLO			;Output ring KMC pointer address
+	.BYTE	ORPKHI			; Hi by
+	.BYTE	HSTEXT			;Host mem ext
+	.BYTE	WNPR			;Write-npr
+
+;-----
+; Data block used by I/O timer
+;-----
+IOTIMX:	.BYTE	0			;Timer variable for I/O timouts
+	.BYTE	0
+	.BYTE	0
+	.BYTE	0
+	.BYTE	0			; hi by
+
+;-----
+; Data table used by NXMTRP. These ARE the bit values to be set
+; upon attempted access of a nonexistant DR11 (node).
+;-----
+NXMBTX:	.BYTE	1		;DR0 bit
+	.BYTE	2		;DR1 bit
+	.BYTE	20		;DR2 bit
+	.BYTE	200		;DR3 bit
+
+;-----
+; Data block used by KILHST
+;-----
+KILDAX:	.BYTE	1			;Magik number for kill
+	.BYTE	0			; "
+	.BYTE	KILLLO			;Magik address in host for kill msg
+	.BYTE	KILLHI			; "
+	.BYTE	HSTEXT			;Host mem ext
+	.BYTE	WNPR			;Write npr
+.=	5777				;Last location in KMC RAM
+	.BYTE	377			;Must be here for KMC loader to work!
+
+	.END	START

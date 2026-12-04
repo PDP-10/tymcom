@@ -1,0 +1,55 @@
+
+
+
+Procedure for updating the monitor for KS:
+
+
+     1.  Log into C37.
+
+     2.  GFD to M33 and make sure the monitor there is in  a
+         stable version state.
+
+     3.  Say LOAD @MONKS and save  the  file  as  KSX???.SAV
+         This ensures that the .REL files are up to date for
+         the KS.
+
+     4.  Run CKSUM, specify KSCOP.BIN as a binary file, then
+         say  @KSCOP.TXT.   Note  the  files  that have been
+         changed (marked with %%%).
+
+     5.  Log off of C37 and log into the KS.   Telecopy  the
+         KSCOP.BIN  file  from  (M33:37)  to  M33 on the KS.
+         Copy KSCOP.BIN into KSCOP1.BIN, Run CKSUM,  specify
+         KSCOP1.BIN  as the binary file, and say @KSCOP.TXT.
+         Make sure the changed (%%%) files  match  with  the
+         changed files noted on C37.
+
+     6.  Delete the files that have been changed (%%%).
+
+     7.  Find out your job number and  copy  KSCOP.COM  into
+         xxxTEL.COM, where xxx is your job number
+
+     8.  Strip the line numbers off xxxTEL.COM by saying MOD
+         xxxTEL.COM and EX.
+
+     9.  Say CTE RUN (SYS)TELECO TELECOpy  will  detach  and
+         copy the missing files from C37 to (M33) on the KS.
+
+    10.  When  TELECO  is  finished,  run  CKSUM  again  and
+         specify   KSCOP.BIN   as   the  binary  file.   Say
+         @KSCOP.TXT again.  There should be  no  files  with
+         changed checksums (marked with %%%).  If there are,
+         examine xxxTEL.OUT to make sure the copy  proceeded
+         normally.
+
+    11.  To make a monitor with just the  .REL  files  after
+         they  have  been  updated,  say  LOA  @MONKSR.  the
+         convention for naming intermediate monitors is  the
+         same as for normal -10 systems, except that instead
+         of the system number,  KS  is  used  instead,  e.g.
+         KSXA28.SAV.
+
+    12.  After the monitor .SAV file is  generated,  compare
+         it  with  the  same  KS  monitor  save file on C37,
+         making sure the checksums are identical.
+

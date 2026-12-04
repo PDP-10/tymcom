@@ -1,0 +1,346 @@
+TITLE KMCLOD - LOAD THE KMC
+SUBTTL INITIALIZATION
+
+LOC	137
+	1	; W.R.Soley 9/20/82 convert to TOPS20
+RELOC
+
+TOPS20==1
+TYMX==0
+ifn TOPS20,<printx [assembling for Tops-20]>
+ifn TYMX,<printx [assembling for Tymcom-X]>
+
+SALL
+DEBUG==0
+
+DEFINE REGDEF(X) <
+ZZ==0
+IRP X,<X==ZZ
+ZZ==ZZ+1
+>>
+REGDEF(<F,A,B,RTN,KMCIN,T,DEVADR,CH,TEMP,L,P,GW,Q,E,E1,V>)
+
+DEFINE ERROR(X) <
+	XCT [	JSR .ERR
+		ASCIZ\X\
+		]
+
+>
+
+DEFINE NAME(XX),<CSR'XX==XX>
+	XX==0
+	REPEAT 8,<
+	NAME (\XX)
+	XX==XX+1>
+
+DEFINE IOREG(DEV,REGADR,BITLST,BITMSK)
+<ZZ==100000
+IFNB <BITMSK>,<ZZ==BITMSK>
+DEV'ADR: 3,,REGADR
+IRP BITLST,<DEV'BITLST==ZZ
+ZZ==ZZ/2
+>>
+
+IOREG(CSR,760540,<RUN,MCL,CR,,,RMO,RMI,STP,,,,,,,>)
+
+PDP:	-30,,.
+	BLOCK 30
+CODHDL:	BLOCK 4
+KMCCOD:	SIXBIT/KMCCODBIN   /
+ACTNAM:	SIXBIT/SYS         /	;
+NFB:	-200,,FB-1
+	Z
+FB:	BLOCK 200
+
+OPDEF CALL [PUSHJ P,]
+OPDEF RET [POPJ P,]
+
+;DEFINE KS10 IOT INSTRUCTIONS
+
+OPDEF WRIO  [713B8]
+OPDEF WRIOB [723B8]
+OPDEF RDIO  [712B8]
+OPDEF RDIOB [722B8]
+OPDEF TIOE  [710B8]
+OPDEF TIOEB [720B8]
+OPDEF TION  [711B8]
+OPDEF TIONB [721B8]
+OPDEF BSIO  [714B8]
+OPDEF BSIOB [724B8]
+OPDEF BCIO  [715B8]
+OPDEF BCIOB [725B8]
+
+FILLEN==1400		;Expected file length
+CRAMLN==1000		;Length of KMC CRAM data
+DATLEN==400		;Length of KMC data
+BLKLEN==200		;pdp 10 words in buffer
+STKMC==0		;address for start of KMC load
+IN1TOM==136400		;KMC instruction to input 1 byte to memory +inc.
+JMPTO0==100400		;Jump to 0 KMC instruction
+MARLOD==010000		;MAR lod
+MARLDX==004000		;Load extended MAR
+
+TMPMSG: Z
+	Z
+	Z	
+	Z
+.STTY0==0		;Output to operator console
+.GTSTS==0		;Get job status bits
+JLOG==4			;Logged in flag
+
+
+
+
+
+SUBTTL  EXECUTABLE CODE
+START:	RESET
+	MOVE P,PDP
+	SETO A,
+IFE DEBUG,<
+ IFN TOPS20,<
+	USRIO
+ >;end IFN TOPS20
+ IFN TYMX,<
+	TRPSET A,	;Set user iot
+	 JRST [OUTSTR [ASCIZ/ Insufficent license to run./] 
+	       EXIT]
+	HRROI A,.GTSTS	;Get job status bits
+	GETTAB A,
+	 ERROR (<GETTAB for job status failed>)
+	TLNE A,JLOG	;Check if already logged in
+	 JFCL	;**D*EXIT		;Quit if logged in
+ >;end IFN TYMX
+>;END IFE DEBUG
+	CALL LODKMC
+IFN TYMX,<
+	MOVE A,[.STTY0,,[ASCIZ/
+KMC sucessfully loaded
+/]]
+	SETUUO A,	;Send successful message to console
+	 JFCL
+	HRLZI A,1
+	LOGOFF A,
+	HALT	.
+>;end IFN TYMX
+
+;LODKMC. Load the KMC from file, (SYS)KMCCOD.BIN
+;The format of this file is:
+; 1st section is 1024 decimal pdp11 16 bit words packed into
+;   512 pdp10 words inthe form 
+;   xx1111111111111111xx2222222222222222
+;
+; 2nd section is 1024 decimal pdp11 8 bit bytes packed into
+;   256 pdp10 words in the form 
+;   xx2222222211111111xx4444444433333333
+
+LODKMC:	MOVEI KMCIN,STKMC	;Set first KMC address
+	MOVE DEVADR,CSRADR	;Set up device address
+	MOVEI B,CSRMCL		;Send master clear to KMC
+	CALL BOTCMD		
+	CALL CLRCSR		;Clear all the KMC CSR's
+	MOVEI B,KMCCOD		;Setup to open file
+ 	CALL OPNFIL
+	MOVEI L,CRAMLN		;Set the length to the KMC CRAM length
+	MOVEI RTN,SNDWRD	;Set routine to SNDWRD
+	CALL COPFIL
+	MOVEI L,DATLEN		;Set the length to the KMC data length
+	MOVEI RTN,SNDDAT	;Set routine to SNDDAT
+	CALL SETMAR		;Set MAR to address 0
+	CALL COPFIL
+	CALL CLOFIL
+	MOVEI A,JMPTO0		;Set the KMC PC to 0
+	CALL MPEX
+	CALL CLRCSR		;Leave the KMC CSR's clear
+;	MOVEI B,220		;**D*
+;	WRIOB B,CSR3(DEVADR)	;**D*
+;	WRIOB B,CSR4(DEVADR)	;**D*
+	MOVEI B,CSRRUN		
+	CALL BOTCMD		;Set the run bit
+	RET
+
+OPNFIL:	OPEN [	17
+		'DSK   '
+		0]
+	 ERROR(<Can't open DSK:.>)
+	CALL SETHDL
+	LOOKUP CODHDL
+	 ERROR(<Can't find code file.>)
+	HLRE L,CODHDL+3
+	MOVNS L			;# -10 words in file
+	CAIE L,FILLEN		;COMPARE WITH THE EXPECTED FILE LENGTH
+	 ERROR(<Code file incorrect length.>)
+	RET
+SETHDL:	DMOVE A,(B)
+	DMOVEM A,CODHDL
+	MOVEI A,ACTNAM
+	MOVEM A,CODHDL+3
+   	RET
+
+CLOFIL: RELEASE
+	RET
+
+COPFIL:	MOVEI GW,FI0		;Start reading task at block start.
+LN1:	MOVEI V,BLKLEN
+	CAMLE V,L
+	 MOVE V,L		;V:=MIN(L,BLKLEN)
+	SUBI L,(V)
+	ASH V,1
+LN2:	JSP T,(GW)
+	 ERROR (<Error reading code file.>)
+	CALL (RTN)
+	SOJG V,LN2
+	JUMPN L,LN1		;Send another block if more in file.
+	RET
+
+
+;Coroutine to select -11 words from code file open on ch. 0.
+;Return next word in B.  Acs Q and GW are guarenteed preserved
+; by the other coroutine.
+FI0:	IN NFB		;Get next file block.
+	 JRST .+2
+	  ERROR(<node code file too short>)
+	MOVSI Q,-200		;-10 words left in buffer.
+FI2:	LDB B,[POINT 16,FB(Q),17]
+	JSP GW,1(T)
+	LDB B,[POINT 16,FB(Q),35]
+	JSP GW,1(T)
+	AOBJN Q,FI2
+	JRST FI0
+
+
+;BOTCMD.  Send command in B to node.
+IFE DEBUG,<
+BOTCMD:	WRIO B,CSR0(DEVADR)
+	RET
+>;END IFE DEBUG
+IFN DEBUG,<
+BOTCMD: CALL SNDWRD
+	RET
+>;END IFN DEBUG
+
+;CLRCSR. Clear all the KMC's CSRs
+IFE DEBUG,<
+CLRCSR:	MOVEI B,8			;Number of 8 bit CSRs
+	MOVE TEMP,CSRADR		;Address of the 1st CSR
+	SETZ A,
+CLRCS1:	WRIOB A,@TEMP			;Write register
+	AOS TEMP			;Advance address
+	SOJG B,CLRCS1			;See if done
+	RET
+>;END IFE DEBUG
+IFN DEBUG,<
+CLRCSR:	RET
+>;END IFN DEBUG
+
+
+;SNDWRD.  Send a word to the node. 
+IFE DEBUG,<
+SNDWRD:	MOVEI A,CSRRMO
+	WRIO A,CSR0(DEVADR)		;Select cram
+	WRIO KMCIN,CSR4(DEVADR)		;Load address
+	WRIO B,CSR6(DEVADR)		;Put data
+	MOVEI A,CSRCR
+	BSIO A,CSR0(DEVADR)		;Clock it
+	HRRZI A,0		;Clear
+	WRIO A,CSR0(DEVADR)		;Clear csr0 status
+	WRIO A,CSR4(DEVADR)		;Clear csr4 addr
+	WRIO A,CSR6(DEVADR)		;Clear csr6 data
+	MOVEI A,CSRRMO			
+	WRIO A,CSR0(DEVADR)		;Read current cram location
+	WRIO KMCIN,CSR4(DEVADR)		;Load address again
+	RDIO A,CSR6(DEVADR)		;Read instruction
+	CAME A,B
+	 ERROR (<Compare error during KMC load.>)
+	AOS KMCIN
+	RET
+>;IFE DEBUG
+IFN DEBUG,<
+SNDWRD:	MOVEI E,(B)
+	CALL ERRNUM
+	SETZ CH,
+	IDPB CH,E		;put zero byte to terminate string
+	OUTSTR TMPMSG
+	OUTCHI 40
+	RET
+>;IFN DEBUG
+
+IFE DEBUG,<
+SNDDAT:	PUSH P,B
+	ANDI B,377		;Get 1st byte
+	WRIOB B,CSR0(DEVADR)
+	MOVEI A,IN1TOM
+	CALL MPEX
+	POP P,B			;Restore b
+	LSH B,-8		;Get the 2nd byte
+	WRIOB B,CSR0(DEVADR)
+	CALL MPEX
+	RET
+>;END IFE DEBUG
+IFN DEBUG,<
+SNDDAT: CALL SNDWRD
+	RET
+>;END IFN DEBUG
+
+MPEX:	MOVEI TEMP,CSRRMI	;Set xct flag
+	BSIO TEMP,CSR0(DEVADR)
+	WRIO A,CSR6(DEVADR)	;Give the instruction to the KMC
+	MOVEI TEMP,CSRSTP	;Execute the instruction
+	BSIO TEMP,CSR0(DEVADR)
+	SETZ TEMP,		;Disable the device
+	WRIOB TEMP,CSR1(DEVADR)
+	RET
+;SETMAR - SETS THE MAR, A CONTAINS THE NEW VALUE FOR THE MAR
+
+IFE DEBUG,<
+SETMAR:	MOVEI A,MARLOD		;Make into KMC instruction
+	CALL MPEX		;Do it
+	MOVEI A,MARLDX		;Make into KMC instruction
+	CALL MPEX		;Do it
+	RET
+>;END IFE DEBUG
+IFN DEBUG,<
+SETMAR:	RET
+>;END IFN DEBUG
+
+;.ERR.  JSR here with PC pointing to one greater than
+; execute of JSR, JSR to be followed by asciz
+; string of error message.
+.ERR:	0
+	MOVEI E,[ASCIZ/
+*** KMCLOD reports an error in the downloading of the communications
+    interface:
+/]
+	CALL ERRSTR
+	MOVEI E,[ASCIZ/    At PC /]
+	CALL ERRSTR
+	HRRZ E,.ERR
+	CALL ERRNUM
+	MOVEI E,TMPMSG
+	CALL ERRSTR
+	MOVEI E,[ASCIZ/: /]
+	CALL ERRSTR
+	HRRZ E,.ERR
+	HRRZ E,-1(E)
+	HRRZI E,1(E)
+	CALL ERRSTR
+	MOVEI E,[ASCIZ/
+    Further loading operations have been aborted. ***
+/]
+	CALL ERRSTR
+	JRST KMCLOG			;LOGOUT
+ERRSTR:	TLO E,.STTY0
+	SETUUO E,		;output to operator CTY
+	 JFCL
+	RET
+ERRNUM:	IDIVI E,10
+	HRLM E1,(P)
+	SKIPE E
+	 CALL ERRNUM
+	SKIPN E
+	 MOVE E,[POINT 7,TMPMSG]
+	HLRZ CH,(P)
+	IORI CH,"0"
+	IDPB CH,E
+	RET
+
+END START
