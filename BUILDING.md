@@ -4,7 +4,7 @@ The current steps are to:
 - Boot TOPS-10 with the original pdp10 simulator for simh
 - Type ^C and tell it `r opr`
 -  Use `shutdown printer 0` and `set tape-drive mta0: unavailable` in OPR. Type in anything (or nothing) and use ^Z. Push or ^Z out of OPR. 
-- Connect to the sim at port 2020 with either kermit or a telnet client
+- Connect to the sim using the address 127.0.0.1 or localhost at port 2020 with either kermit or a telnet client.
 - Login to public/path:[,,m33]
 - At the . prompt: `do @mon14.mic` to build the system
 - Run filex to convert the .EXE to .SAV:
@@ -18,7 +18,10 @@ The current steps are to:
     - At `LOADER FILENAME:`, tell it `KSTLOD.DMP`
     - Finally, at `MONITOR FILENAME:`, tell it to use `MON14.SAV`
 
-This should produce a bootable tape image.  Kermit may be used to pull data in and out of the simulator.
+This should produce a bootable tape image.  
+### Using Kermit
+
+Kermit may be used to upload data in and download data out of the simulator.
 
 At the host side, while using the raw-socket option:
 
