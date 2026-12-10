@@ -69,7 +69,7 @@ So, within the FILES dialogue:
    3. At the second one, type in `dskb01`.  The disks are now defined as the system structures.
 4. `refresh` the packs.  This deletes the files on the pack, creating blank packs.
 5. Tell it `GO` when done.
-6. Type in `CONSOLE`.  This prevents the output going to nowhere, from what I can tell.
+6. Type in `CONSOLE` and then `MANUAL`.  This prevents the output going to nowhere, from what I can tell.
 7. At the login, type in ^Z L.  It drops to a `!` prompt.
 
 What fails:
