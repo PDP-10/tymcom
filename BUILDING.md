@@ -1,3 +1,7 @@
+# Building
+
+## Using TOPS-10 to create the boot tape
+
 The system, while primitive, is currently being built in the included TOPS-10 image.
 
 The current steps are to:
@@ -46,3 +50,142 @@ On the simulator side:
     OR
     Kermit-10> server 
 ````
+
+## Starting the Boot Tape
+
+There are a few files that are set up already, like with the TOPS-10 configuration.  The only working one currently is tym-tape.ini.  This brings up the built monitor we created in TOPS-10.  The command `deposit 24 4` in the simh ini brings up ONCE, the program that can be used to intialize and initiate the system by hand.  If you want to format the already formatted packs, remove them from the disks/ directory.  These are the test*.rm03 files.
+
+The order doesn't exactly matter here, so either `FILES` or `CONSOLE` at `ONCE>` will tell the system what it needs to do.  But, both *need* to be entered in order for the system to start properly.  ONCE here behaves differently than its TOPS-10 counterpart, so the `HELP` command may be useful.
+
+So, within the FILES dialogue:
+
+1. At `Are you sure you want to do this?` type in `y`.  Go to step 4 if already done or you didn't delete the packs.
+2. If the packs aren't formatted, it will complain about the HOM blocks on both packs, as shown in the log. This is expected.  Type `y` at every question it brings up.  What this does is this:
+   1. Generate the HOM blocks on the packs.
+   2. Write the BAT blocks, too.
+3. `define` the structures.
+   1. Type in `rma0<cr>` and `rma1<cr><cr>`.
+   2. At the first `ZERO UNIT ID NEEDED` message, type in `dskb00`.  Unlike TOPS-10, these have to be dskb*nn*.
+   3. At the second one, type in `dskb01`.  The disks are now defined as the system structures.
+4. `refresh` the packs.  This deletes the files on the pack, creating blank packs.
+5. Tell it `GO` when done.
+6. Type in `CONSOLE`.  This prevents the output going to nowhere, from what I can tell.
+7. At the login, type in ^Z L.  It drops to a `!` prompt.
+
+What fails:
+
+GET MTA0: TITO.
+
+The example session is:
+
+```
+X14, hardware *B*, KS-4257, base 6760, X14-P035/E02, 6-3-92, M02654
+
+
+ONCE>console
+
+  Console selected.
+  Please type GO, FULL, MANUAL or READONLY to bring up the system.
+
+ONCE>files
+
+FILES    Enter the FILES dialogue.  This is the subsystem of ONCE
+         which is normally used ONLY for restructuring or repairing
+         the disk file system.  The commands in this subsystem could
+         damage the file system if they are used incorrectly.  If you
+         are NOT sure of what you are doing, DO NOT enter this section.
+
+Are you SURE you want to do this? y
+
+Highest memory address is 3,,777777
+
+Entering the FILES dialogue...
+  Type "GO" to return to ONCE.
+
+Checking all units on disk controller - reading UNIT ID from HOME pages.RMA0 FIR
+ST HOM PAGE CONSISTENCY ERROR
+RMA0 SECOND HOM PAGE CONSISTENCY ERROR
+
+ RMA0:            RMA1 FIRST HOM PAGE CONSISTENCY ERROR
+RMA1 SECOND HOM PAGE CONSISTENCY ERROR
+ RMA1:             RMA2:-offline-    RMA3:-offline-   
+ RMA4:-offline-    RMA5:-offline-    RMA6:-offline-    RMA7:-offline-   
+
+
+?NO SYSTEM STRUCTURE
+RMA0 FIRST BAT PAGE CONSISTENCY ERROR
+RMA0 SECOND BAT PAGE CONSISTENCY ERROR
+
+Do you want to initialize the BAT pages on this UNIT?
+y
+
+THIS is not normally done, are you SURE?
+y
+RMA1 FIRST BAT PAGE CONSISTENCY ERROR
+RMA1 SECOND BAT PAGE CONSISTENCY ERROR
+
+Do you want to initialize the BAT pages on this UNIT?
+y
+
+THIS is not normally done, are you SURE?
+y
+
+  Type "HELP" for a list of options.
+
+FILES* define
+
+DEFINE  Define a NEW structure for DSKB.
+        Create a completely new system structure.
+
+Are you SURE you want to do this? y
+Type names of physical units in STR, extra CR when done
+rma0
+rma1
+
+RMA0
+
+ZERO UNIT ID - NEW ID NEEDED
+dskb00
+RMA1
+
+ZERO UNIT ID - NEW ID NEEDED
+dskb01
+
+FILES* refresh
+
+REFRESH Refresh the structure.
+        Delete all files on the system and start over
+        with a "FRESH" disk.
+
+Are you SURE you want to do this? y
+Enter date as MM-DD-YYYY 12-10-1998
+Enter time as HHMM 0856
+
+Checking all units on disk controller - reading UNIT ID from HOME pages.
+ RMA0:DSKB00=B0    RMA1:DSKB01=B1   
+
+
+Checking all units on disk controller - reading UNIT ID from HOME pages.
+ RMA0:DSKB00=B0    RMA1:DSKB01=B1   
+
+
+FILES* go
+
+Leaving the FILES dialogue...
+ONCE>manual
+
+Highest memory address is 3,,777777
+
+Checking all units on disk controller - reading UNIT ID from HOME pages.
+ RMA0:DSKB00=B0    RMA1:DSKB01=B1   
+
+1024K of memory online.
+To automatically login, login over shut.
+X14, hardware *B*, KS-4257, base 6760, X14-P035/E02, 6-3-92, M02654
+
+
+Type CTRL-Z ? for help
+
+please log in: 
+```
+
