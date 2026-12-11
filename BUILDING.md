@@ -72,9 +72,75 @@ So, within the FILES dialogue:
 6. Type in `CONSOLE` and then `MANUAL`.  This prevents the output going to nowhere, from what I can tell.
 7. At the login, type in ^Z L.  It drops to a `!` prompt.
 
+<<<<<<< Updated upstream
 What fails:
 
 GET MTA0: TITO.
+=======
+## Running TITO
+
+```
+!get mta0: tito
+TITO setup
+
+!save sys:tito (or save (sys)tito)
+
+```
+
+1. Attach a saveset image from 169270.
+
+   1. These, in my build, are saveset1.tap and saveset2.tap. 
+
+2. So: 
+
+   ````
+   !r tito
+   
+   TITO (V16.3) HERE AT 22:58 10-DEC-98
+   SYSTEM X14-P035/E02
+   DEVICE: 
+   Simulation stopped, PC: 000001 (AOJA 0,1)
+   sim> at tu ../169270/
+   ../169270/saveset1.tape ../169270/saveset2.tape ../169270/xaa          
+   sim> at tu ../169270/saveset1.tape 
+   %SIM-INFO: TU0: Tape Image '../169270/saveset1.tape' scanned as SIMH format
+   %SIM-INFO: contains 27379800 bytes of tape data (3505 records, 11 tapemarks)
+   %SIM-INFO: A potentially unreasonable number of record sizes(453) vs tape marks (11) have been found
+   %SIM-INFO: The tape format (SIMH) might not be correct for the '../169270/saveset1.tape' tape image
+   sim> c
+   mta0:
+   TRACKS: 9
+   DENSITY(1600,800): 1600
+   TAPE NOT WRITE PROTECTED
+   
+   *restore all
+   INPUT TAPE POS RANGE: 301-e
+   ...
+   
+   ````
+
+3. Attach saveset2.
+
+   1. ```
+      MOUNT NEXT TAPE
+      CONTINUE ON DEVICE: 
+      Simulation stopped, PC: 000001 (AOJA 0,1)
+      sim> at tu ../169270/saveset2.tape
+      %SIM-INFO: TU0: Tape Image '../169270/saveset2.tape' scanned as SIMH format
+      %SIM-INFO: contains 35902770 bytes of tape data (4587 records, 61 tapemarks)
+      %SIM-INFO: A potentially unreasonable number of record sizes(700) vs tape marks (61) have been found
+      %SIM-INFO: The tape format (SIMH) might not be correct for the '../169270/saveset2.tape' tape image
+      sim> c
+      mta0:
+      INPUT TAPE POS RANGE: 301-e
+      ....
+      LOGICAL EOT--NO SAVE SETS FOLLOW.
+      
+      TOTAL 1970 FILES PROCESSED.
+      
+      *
+      ```
+>>>>>>> Stashed changes
 
 The example session is:
 
