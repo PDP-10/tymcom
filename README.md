@@ -6,3 +6,8 @@ ONCE>console
 
   Console selected.
   Please type GO, FULL, MANUAL or READONLY to bring up the system."
+
+
+Status:  partially working.  TITO runs, but there are plenty of roadblocks left.
+
+See:  BUILDING.md for instructions.  
