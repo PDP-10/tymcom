@@ -23,6 +23,35 @@ The current steps are to:
     - Finally, at `MONITOR FILENAME:`, tell it to use `MON14.SAV`
 
 This should produce a bootable tape image.  
+
+### Using PIP to produce a copy of the monitor onto a tape image
+
+At this point, use PIP to make a copy of the monitor onto a new tape image (in my build, this is called moncopy.tap).  This will be used after the TITO restore to create a (somewhat) working version of the monitor onto the Tymcom disks.  ***Warning:*** This is not the same as the magwrt image!    Do not use magwrt.tap for this purpose!
+
+But, the instructions are this:
+
+In simh:
+
+1.  Attach a new image to the TU device using `attach tu0 tapes/moncopy.tap` after interrupting the simulator with ^e.
+
+2. If needed, reassign the tape drive.
+
+3. Next, run PIP:
+
+   1. ```
+      . r pip
+      ```
+
+4. Copy mon14.sav to the new tape image within PIP.
+
+   1. ```
+      *mta0:/i=mon14.sav
+      ```
+
+^C out of PIP and enter opr on the CTY.  Tell the opr to `set ksys +0:01` since `set ksys now` doesn't work.  Wait for `Timesharing is over!`, exit opr and sign out.  Then,   tell the fe to stop and quit simh.
+
+
+
 ### Using Kermit
 
 Kermit may be used to upload data in and download data out of the simulator.
@@ -140,7 +169,39 @@ TITO setup
       
       *
       ```
->>>>>>> Stashed changes
+
+
+
+## Next steps
+
+1. Attach the tape image with the copy of the monitor on it.
+2. Now, use gfd to change to the (sys) directory: `gfd (sys)`
+3. Next, use PIP to copy the SAV file onto disk: 
+```
+! r pip	
+* mon.14.sav_mta0:/i
+```
+
+4. Since this is based on the CUSP from the late 60s, the transfer operator is different than the one for 7.03.
+
+   1. This is the _ we see instead of the =.
+
+5. Terminate PIP
+
+6. Next, to write the frontend so the disk can be made bootable:
+
+   1. ```
+      ! gfd (ks2020)
+      ! run kefefs
+      ...copy all the default answers
+      ```
+
+## TODO
+
+- [ ] Figure out what ACCESS and SETOP in (sys) do exactly
+- [ ] Try to update the LUD so we can log in with new users and delete old ones.
+- [ ] Generate the monitor within the system
+- [ ] Clean up the old data and make new tapes that won't be as encumbered.
 
 The example session is:
 
